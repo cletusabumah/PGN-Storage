@@ -1,7 +1,9 @@
 # PGN Storage
 
 Stores text in the moves of legal chess games, and recovers it from the moves alone. It is a small
-browser app that runs entirely on your computer.
+app that runs entirely in your browser.
+
+**Try it: https://cletusabumah.github.io/PGN-Storage/**
 
 The letter `A` is `01000001`. In the opening position `0100` stands for e4, and after e4 `0001` stands
 for Nh6, so `A` becomes `1. e4 Nh6`.
@@ -24,6 +26,8 @@ npm run preview  # serve that build at http://localhost:4173
 ```
 
 Once it is installed, nothing needs the internet. The app makes no network requests.
+
+Every change to `main` is published to the address above, as long as the tests pass.
 
 ## Using it
 

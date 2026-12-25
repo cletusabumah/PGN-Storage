@@ -23,7 +23,7 @@ export function App() {
       <header className="masthead">
         <div>
           <h1>PGN Storage</h1>
-          <p>Stores text in the moves of legal chess games, entirely on this computer.</p>
+          <p>Stores text in the moves of legal chess games, entirely in your browser.</p>
         </div>
         <div
           className="tabs"

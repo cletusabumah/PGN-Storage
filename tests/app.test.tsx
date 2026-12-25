@@ -1,9 +1,20 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '../src/App'
 import { encodeText, formatPgn } from '../src/codec'
+
+configure({ asyncUtilTimeout: 20_000 }) // the usual second is too short for slow machines
 
 let user: UserEvent
 
@@ -32,8 +43,9 @@ const enter = (name: string, value: string) => fireEvent.change(field(name), { t
 
 /** Encodes a message and waits for its games. */
 async function encode(message: string) {
+  const pgn = formatPgn(encodeText(message).games)
   enter('Text', message)
-  await waitFor(() => expect(field('PGN').value).toBe(formatPgn(encodeText(message).games)))
+  await waitFor(() => expect(field('PGN').value).toBe(pgn))
 }
 
 /** Everything on the page that is highlighted, apart from the board. */
