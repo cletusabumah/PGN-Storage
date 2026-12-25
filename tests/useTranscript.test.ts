@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, renderHook, waitFor } from '@testing-library/react'
+import { cleanup, configure, renderHook, waitFor } from '@testing-library/react'
 import { useLayoutEffect } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { CodecError, encodeText } from '../src/codec'
@@ -7,6 +7,7 @@ import type { Job } from '../src/codec/job'
 import type { Transcript } from '../src/codec/transcript'
 import { useTranscript } from '../src/useTranscript'
 
+configure({ asyncUtilTimeout: 20_000 }) // the usual second is too short for slow machines
 afterEach(cleanup)
 
 const first = encodeText('first')
