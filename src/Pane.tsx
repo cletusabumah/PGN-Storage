@@ -108,8 +108,8 @@ function CopyButton({ label, value, disabled, selectField }: CopyButtonProps) {
       setOutcome('Copied')
     } catch {
       // Browsers hide the clipboard from pages opened over plain HTTP from another machine.
-      selectField()
-      setOutcome(document.execCommand('copy') ? 'Copied' : 'Copy failed')
+      selectField() // some browsers only copy when something is selected
+      setOutcome(runCopyCommand(value) ? 'Copied' : 'Copy failed')
     }
   }
 
@@ -118,4 +118,22 @@ function CopyButton({ label, value, disabled, selectField }: CopyButtonProps) {
       <span aria-live="polite">{outcome ?? label}</span>
     </button>
   )
+}
+
+/**
+ * Copies `text` with the browser's own copy command, and returns whether that worked. Left alone, the
+ * command would copy the selected field, where every \r\n and \r has become \n.
+ */
+function runCopyCommand(text: string): boolean {
+  let isHandedOver = false
+  function onCopy(event: ClipboardEvent) {
+    if (!event.clipboardData) return
+    event.clipboardData.setData('text/plain', text)
+    event.preventDefault() // so that the selection does not replace it
+    isHandedOver = true
+  }
+  document.addEventListener('copy', onCopy)
+  const isCopied = document.execCommand('copy')
+  document.removeEventListener('copy', onCopy)
+  return isCopied && isHandedOver
 }

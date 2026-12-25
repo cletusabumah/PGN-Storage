@@ -50,6 +50,27 @@ function highlighted() {
   }
 }
 
+/**
+ * Leaves only the browser's copy command, as on a page opened over plain HTTP. The command fires a copy
+ * event and, unless the page takes over, copies the selected field with \n for every line break.
+ */
+function blockClipboardApi({ refuseCommand = false } = {}) {
+  const clipboard = { text: '' }
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Not allowed'))
+  document.execCommand = () => {
+    if (refuseCommand) return false
+    const field = document.activeElement as HTMLTextAreaElement
+    const clipboardData = new DataTransfer()
+    const event = new ClipboardEvent('copy', { clipboardData, bubbles: true, cancelable: true })
+    const copiesSelection = field.dispatchEvent(event)
+    clipboard.text = copiesSelection
+      ? field.value.replace(/\r\n?/g, '\n')
+      : clipboardData.getData('text/plain')
+    return true
+  }
+  return clipboard
+}
+
 describe('encoding', () => {
   it('turns text into a PGN as it is typed', async () => {
     await user.clear(field('Text'))
@@ -240,6 +261,24 @@ describe('decoding', () => {
     await waitFor(() => expect(isOff('Copy text')).toBe(false))
     await user.click(button('Copy text'))
     expect(await navigator.clipboard.readText()).toBe(message)
+  })
+
+  it('copies the text exactly even when the browser hides the clipboard', async () => {
+    const message = 'one\r\ntwo\rthree\n'
+    enter('PGN', formatPgn(encodeText(message).games))
+    await waitFor(() => expect(isOff('Copy text')).toBe(false))
+    const clipboard = blockClipboardApi()
+    await user.click(button('Copy text'))
+    await screen.findByRole('button', { name: 'Copied' })
+    expect(clipboard.text).toBe(message)
+  })
+
+  it('admits it when nothing could be copied', async () => {
+    enter('PGN', '1. e4 Nh6')
+    await waitFor(() => expect(isOff('Copy text')).toBe(false))
+    blockClipboardApi({ refuseCommand: true })
+    await user.click(button('Copy text'))
+    await screen.findByRole('button', { name: 'Copy failed' })
   })
 
   it('says what is wrong with a PGN, and recovers once it is fixed', async () => {
