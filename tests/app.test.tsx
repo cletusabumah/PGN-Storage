@@ -84,6 +84,13 @@ function blockClipboardApi({ refuseCommand = false } = {}) {
 }
 
 describe('encoding', () => {
+  it('starts empty, with a hint instead of a sample message', () => {
+    expect(field('Text').value).toBe('')
+    expect(field('Text').placeholder).toBe('Type here to encode…')
+    expect(field('PGN').value).toBe('')
+    expect(heading()).toBe('Starting position')
+  })
+
   it('turns text into a PGN as it is typed', async () => {
     await user.clear(field('Text'))
     await user.type(field('Text'), 'A')
