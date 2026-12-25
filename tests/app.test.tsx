@@ -50,6 +50,27 @@ function highlighted() {
   }
 }
 
+/**
+ * Leaves only the browser's copy command, as on a page opened over plain HTTP. The command fires a copy
+ * event and, unless the page takes over, copies the selected field with \n for every line break.
+ */
+function blockClipboardApi({ refuseCommand = false } = {}) {
+  const clipboard = { text: '' }
+  vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Not allowed'))
+  document.execCommand = () => {
+    if (refuseCommand) return false
+    const field = document.activeElement as HTMLTextAreaElement
+    const clipboardData = new DataTransfer()
+    const event = new ClipboardEvent('copy', { clipboardData, bubbles: true, cancelable: true })
+    const copiesSelection = field.dispatchEvent(event)
+    clipboard.text = copiesSelection
+      ? field.value.replace(/\r\n?/g, '\n')
+      : clipboardData.getData('text/plain')
+    return true
+  }
+  return clipboard
+}
+
 describe('encoding', () => {
   it('turns text into a PGN as it is typed', async () => {
     await user.clear(field('Text'))
@@ -185,6 +206,23 @@ describe('encoding', () => {
     expect(await (createObjectURL.mock.calls[0][0] as Blob).text()).toBe(field('PGN').value)
   })
 
+  it('drops an old error at once, even while the new text is still being encoded', async () => {
+    enter('Text', 'half an emoji: \uD83D')
+    expect((await screen.findByRole('alert')).textContent).toContain('lone surrogate')
+
+    enter('Text', 'A valid message that takes a while. '.repeat(100))
+    screen.getByRole('progressbar') // still busy
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('marks a count as stale while it still belongs to an earlier text', async () => {
+    await encode('A')
+    expect(text('1 byte, 8 bits').dataset.stale).toBeUndefined()
+
+    enter('Text', 'A valid message that takes a while. '.repeat(100))
+    expect(text('1 byte, 8 bits').dataset.stale).toBe('true')
+  })
+
   it('has nothing to copy, download or replay without a message', async () => {
     enter('Text', '')
     await waitFor(() => expect(field('PGN').value).toBe(''))
@@ -223,6 +261,24 @@ describe('decoding', () => {
     await waitFor(() => expect(isOff('Copy text')).toBe(false))
     await user.click(button('Copy text'))
     expect(await navigator.clipboard.readText()).toBe(message)
+  })
+
+  it('copies the text exactly even when the browser hides the clipboard', async () => {
+    const message = 'one\r\ntwo\rthree\n'
+    enter('PGN', formatPgn(encodeText(message).games))
+    await waitFor(() => expect(isOff('Copy text')).toBe(false))
+    const clipboard = blockClipboardApi()
+    await user.click(button('Copy text'))
+    await screen.findByRole('button', { name: 'Copied' })
+    expect(clipboard.text).toBe(message)
+  })
+
+  it('admits it when nothing could be copied', async () => {
+    enter('PGN', '1. e4 Nh6')
+    await waitFor(() => expect(isOff('Copy text')).toBe(false))
+    blockClipboardApi({ refuseCommand: true })
+    await user.click(button('Copy text'))
+    await screen.findByRole('button', { name: 'Copy failed' })
   })
 
   it('says what is wrong with a PGN, and recovers once it is fixed', async () => {

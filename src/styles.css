@@ -199,11 +199,22 @@ button[aria-disabled='true'] {
   opacity: 1;
 }
 
-.pane-note {
+.pane-status {
+  display: grid;
   flex: 1;
   padding-left: 0.25rem;
   color: var(--quiet);
   white-space: nowrap;
+}
+
+/* The note and the progress share one spot. Quick jobs go from one note straight to the next, and
+   only when a job takes longer does the old note make way for the progress. */
+.pane-status > * {
+  grid-area: 1 / 1;
+}
+
+.pane-note[data-stale] {
+  animation: disappear 0s 0.15s forwards;
 }
 
 .pane-error {
@@ -221,6 +232,12 @@ button[aria-disabled='true'] {
 
 @keyframes appear {
   from {
+    visibility: hidden;
+  }
+}
+
+@keyframes disappear {
+  to {
     visibility: hidden;
   }
 }
