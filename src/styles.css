@@ -1,0 +1,504 @@
+/*
+ * Modelled on a printed chess book: black ink, hatched diagrams, main line in bold Clarendon.
+ * The one bright colour is a highlighter, and it only ever marks the current move and its bits.
+ */
+:root {
+  --paper: #fff;
+  --ink: #000;
+  --quiet: #595959;
+  --hairline: #c4c4c4;
+  --marker: #ffe81a;
+  --correction: #b3001b;
+
+  color-scheme: light;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Besley Variable', Georgia, 'Times New Roman', serif;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 1.25rem clamp(1rem, 3vw, 2.5rem) 3rem;
+}
+
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+ol {
+  list-style: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Figures of equal width keep bits aligned. Besley has no bold version of its tabular zero, so this
+   is only for text in regular weight. */
+.score-bits,
+.mapping-list,
+.replay-place,
+mark {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controls */
+
+button,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+button:not(:disabled, [aria-disabled='true']):hover,
+.button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* The delay keeps buttons from flickering while a short message is encoded. */
+button:disabled,
+button[aria-disabled='true'] {
+  border-color: var(--hairline);
+  color: var(--quiet);
+  cursor: default;
+  transition:
+    border-color 0s 0.15s,
+    color 0s 0.15s;
+}
+
+:focus-visible,
+.button:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* Header */
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  border-bottom: 3px solid var(--ink);
+}
+
+.masthead h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.masthead p {
+  padding: 0.2rem 0 0.7rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tabs button {
+  padding: 0.5rem 1.5rem;
+  border-bottom: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.tabs [aria-selected='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Text and PGN, side by side */
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.5rem 2.5rem;
+  padding: 1.1rem 0 1rem;
+}
+
+/* The rows are shared, so both fields line up even when one side needs more room for its buttons. */
+.pane {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0.5rem;
+}
+
+.pane-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  gap: 0.4rem 0.5rem;
+  min-height: 2.2rem;
+}
+
+.pane-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.pane-top > label {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.pane textarea {
+  display: block;
+  width: 100%;
+  height: 5.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  resize: vertical;
+}
+
+.pane textarea:read-only {
+  border-color: var(--hairline);
+}
+
+.pane textarea::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.pane-note {
+  flex: 1;
+  padding-left: 0.25rem;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.pane-error {
+  color: var(--correction);
+}
+
+.pane-progress {
+  animation: appear 0s 0.15s backwards;
+}
+
+.pane-progress progress {
+  width: 7rem;
+  accent-color: var(--ink);
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+/* Replay */
+
+.replay {
+  display: grid;
+  grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+  gap: 2rem 3rem;
+  align-items: start;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ink);
+}
+
+.replay[data-stale] {
+  opacity: 0.35;
+  transition: opacity 0.2s 0.15s;
+}
+
+@media (max-width: 60rem) {
+  .replay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .replay-board {
+    max-width: 29rem;
+  }
+}
+
+.replay-buttons {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1fr auto;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.replay-buttons svg {
+  width: 1rem;
+  height: 1.4em;
+  fill: currentColor;
+}
+
+.replay input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 0.9rem 0 0.4rem;
+  accent-color: var(--ink);
+}
+
+.replay-place {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.replay-place span {
+  color: var(--quiet);
+}
+
+@media (hover: none) {
+  .replay-place span {
+    display: none; /* no keyboard to speak of */
+  }
+}
+
+.replay-game {
+  margin-bottom: 0.75rem;
+}
+
+.replay-game select {
+  padding: 0.2rem 0.4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+}
+
+/* Board */
+
+.board {
+  display: block;
+  width: 100%;
+  user-select: none;
+}
+
+.board-hatching {
+  stroke: #6e6e6e;
+  stroke-width: 0.9;
+}
+
+.board-marked {
+  fill: var(--marker);
+}
+
+.board-frame {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.board-coordinates text {
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.piece-sliding {
+  transition: transform 0.2s ease-out;
+}
+
+.piece g {
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.piece .piece-halo {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 4.5;
+}
+
+.piece .piece-white {
+  fill: var(--paper);
+  stroke: var(--ink);
+}
+
+.piece .piece-black {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.piece .piece-lines {
+  fill: none;
+  stroke-width: 1.4;
+}
+
+.piece .piece-black .piece-lines {
+  stroke: var(--paper);
+  stroke-width: 1.1;
+}
+
+.piece .piece-eye {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.piece .piece-black .piece-eye {
+  fill: var(--paper);
+}
+
+/* The moves, with their bits and characters underneath */
+
+.score {
+  position: relative; /* so that offsetTop is measured from here */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  max-height: 16.5rem;
+  margin: -0.25rem 0 1.5rem -0.35rem;
+  padding: 0.25rem 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.score li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  padding-bottom: 1.6rem; /* room for the characters */
+}
+
+.score-number {
+  padding-left: 0.35rem;
+}
+
+.score-move {
+  display: block;
+  padding: 0.1rem 0.35rem 0.25rem;
+  border: 0;
+  text-align: left;
+}
+
+.score-move[aria-current],
+.score-move[aria-current]:hover,
+.mapping-list [aria-current],
+mark {
+  background: var(--marker);
+  color: var(--ink);
+}
+
+.score-san {
+  display: block;
+  font-weight: 700;
+}
+
+.score-bits {
+  display: block;
+  white-space: nowrap;
+}
+
+.score-run {
+  position: relative;
+  display: inline-block;
+}
+
+/* A line under the bits of each character, running on into the next move where the character does. */
+.score-run::before {
+  position: absolute;
+  top: 100%;
+  right: 1px;
+  left: 1px;
+  border-top: 2px solid var(--ink);
+  content: '';
+}
+
+.score-run[data-continues]::before {
+  right: -1.3rem;
+}
+
+.score-run[data-padding]::before {
+  border-top-style: dotted;
+}
+
+.score-run[data-label]::after {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 1px;
+  color: var(--ink);
+  content: attr(data-label);
+  line-height: 1.3;
+}
+
+.score-run[data-padding]::after {
+  color: var(--quiet);
+}
+
+/* The mapping */
+
+.mapping h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.mapping p {
+  max-width: 44rem;
+}
+
+.mapping-list {
+  margin-top: 1rem;
+  columns: 11.5rem;
+  column-gap: 1.75rem;
+}
+
+.mapping-list li {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr auto;
+  gap: 0.5rem;
+  padding: 0.1rem 0.4rem;
+  border-bottom: 1px solid var(--hairline);
+  break-inside: avoid;
+}
+
+.mapping-list [data-unused] {
+  color: var(--quiet);
+}
+
+.mapping-list [data-unused] strong {
+  font-weight: 400;
+}
+
+mark {
+  padding: 0 0.2em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-sliding {
+    transition: none;
+  }
+}
