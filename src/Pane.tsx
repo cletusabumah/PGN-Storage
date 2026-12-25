@@ -8,9 +8,11 @@ interface PaneProps {
   placeholder: string
   /** A few words about the value, shown beside the label. */
   note?: string
+  /** Whether the value has changed since the note was written. */
+  isNoteStale?: boolean
   /** What is wrong with the value, if anything. */
   error?: string | null
-  /** Progress from 0 to 1 while the value is still being worked out. */
+  /** Progress from 0 to 1 while a new value and note are being worked out. */
   progress?: number | null
   /** Adds a copy button with this name. */
   copyLabel?: string
@@ -25,6 +27,7 @@ export function Pane({
   onChange,
   placeholder,
   note,
+  isNoteStale = false,
   error,
   progress = null,
   copyLabel,
@@ -38,16 +41,17 @@ export function Pane({
     <div className="pane">
       <div className="pane-top">
         <label htmlFor={id}>{label}</label>
-        <span className="pane-note">
-          {isBusy ? (
+        <div className="pane-status">
+          <span className="pane-note" data-stale={isNoteStale || isBusy || undefined}>
+            {note}
+          </span>
+          {isBusy && (
             <span className="pane-progress">
               <progress value={progress} aria-label={`Working on the ${label}`} />{' '}
               {Math.floor(progress * 100)}%
             </span>
-          ) : (
-            note
           )}
-        </span>
+        </div>
         <div className="pane-buttons">
           {copyLabel && (
             <CopyButton

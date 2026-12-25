@@ -185,6 +185,23 @@ describe('encoding', () => {
     expect(await (createObjectURL.mock.calls[0][0] as Blob).text()).toBe(field('PGN').value)
   })
 
+  it('drops an old error at once, even while the new text is still being encoded', async () => {
+    enter('Text', 'half an emoji: \uD83D')
+    expect((await screen.findByRole('alert')).textContent).toContain('lone surrogate')
+
+    enter('Text', 'A valid message that takes a while. '.repeat(100))
+    screen.getByRole('progressbar') // still busy
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('marks a count as stale while it still belongs to an earlier text', async () => {
+    await encode('A')
+    expect(text('1 byte, 8 bits').dataset.stale).toBeUndefined()
+
+    enter('Text', 'A valid message that takes a while. '.repeat(100))
+    expect(text('1 byte, 8 bits').dataset.stale).toBe('true')
+  })
+
   it('has nothing to copy, download or replay without a message', async () => {
     enter('Text', '')
     await waitFor(() => expect(field('PGN').value).toBe(''))

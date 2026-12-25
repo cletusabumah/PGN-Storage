@@ -8,6 +8,7 @@ import { useTranscript } from './useTranscript'
 export function DecodeTab({ active }: { active: boolean }) {
   const [pgn, setPgn] = useState('')
   const { transcript, error, progress } = useTranscript(pgn, decodeJob)
+  const isBusy = progress !== null // and so the transcript is still the one for an earlier PGN
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -24,7 +25,8 @@ export function DecodeTab({ active }: { active: boolean }) {
           onChange={setPgn}
           placeholder="Paste a PGN, such as 1. e4 Nh6"
           note={transcript ? countPlies(transcript) : ''}
-          error={pgn.trim() && progress === null ? error : null}
+          isNoteStale={isBusy}
+          error={pgn.trim() ? error : null}
         >
           <label className="button">
             Upload PGN
@@ -35,14 +37,14 @@ export function DecodeTab({ active }: { active: boolean }) {
           label="Text"
           value={transcript?.text ?? ''}
           placeholder={
-            transcript ? 'These games hold an empty message' : 'The message appears here'
+            transcript && !isBusy ? 'These games hold an empty message' : 'The message appears here'
           }
           copyLabel="Copy text"
           note={transcript ? countBytes(transcript) : ''}
           progress={progress}
         />
       </div>
-      <Replay transcript={transcript} isStale={progress !== null} isActive={active} />
+      <Replay transcript={transcript} isStale={isBusy} isActive={active} />
     </>
   )
 }

@@ -8,6 +8,7 @@ import { useTranscript } from './useTranscript'
 export function EncodeTab({ active }: { active: boolean }) {
   const [text, setText] = useState('hello world!')
   const { transcript, error, progress } = useTranscript(text, encodeJob)
+  const isBusy = progress !== null // and so the transcript is still the one for an earlier text
   const pgn = useMemo(() => (transcript?.text ? formatPgn(transcript.games) : ''), [transcript])
 
   return (
@@ -19,6 +20,7 @@ export function EncodeTab({ active }: { active: boolean }) {
           onChange={setText}
           placeholder="Type or paste a message"
           note={transcript ? countBytes(transcript) : ''}
+          isNoteStale={isBusy}
           error={error}
         />
         <Pane
@@ -29,12 +31,12 @@ export function EncodeTab({ active }: { active: boolean }) {
           note={pgn && transcript ? countPlies(transcript) : ''}
           progress={progress}
         >
-          <button type="button" disabled={progress !== null || !pgn} onClick={() => download(pgn)}>
+          <button type="button" disabled={isBusy || !pgn} onClick={() => download(pgn)}>
             Download PGN
           </button>
         </Pane>
       </div>
-      <Replay transcript={transcript} isStale={progress !== null} isActive={active} />
+      <Replay transcript={transcript} isStale={isBusy} isActive={active} />
     </>
   )
 }
