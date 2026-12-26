@@ -8,13 +8,34 @@
   --quiet: #595959;
   --hairline: #c4c4c4;
   --marker: #ffe81a;
+  --on-marker: #000;
   --correction: #b3001b;
+
+  /* The board has its own colours, because a white piece stays white in the dark. */
+  --board-paper: #fff;
+  --board-hatching: #6e6e6e;
+  --white-piece: #fff;
+  --black-piece: #000;
 
   color-scheme: light;
   background: var(--paper);
   color: var(--ink);
   font-family: 'Besley Variable', Georgia, 'Times New Roman', serif;
   line-height: 1.5;
+}
+
+:root[data-theme='dark'] {
+  --paper: #171717;
+  --ink: #f2f2f2;
+  --quiet: #a6a6a6;
+  --hairline: #4d4d4d;
+  --marker: #f0d800;
+  --correction: #ff8f8f;
+
+  --board-paper: #a3a3a3;
+  --board-hatching: #4a4a4a;
+
+  color-scheme: dark;
 }
 
 *,
@@ -108,11 +129,10 @@ button[aria-disabled='true'] {
 /* Header */
 
 .masthead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: end;
+  gap: 1rem;
   border-bottom: 3px solid var(--ink);
 }
 
@@ -126,9 +146,39 @@ button[aria-disabled='true'] {
   padding: 0.2rem 0 0.7rem;
 }
 
+.theme-toggle {
+  margin-bottom: 0.4rem;
+  padding: 0.45rem;
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .tabs {
   display: flex;
   gap: 0.25rem;
+}
+
+@media (max-width: 48rem) {
+  .masthead {
+    grid-template-columns: 1fr auto;
+  }
+
+  .theme-toggle {
+    align-self: start;
+  }
+
+  .tabs {
+    grid-column: 1 / -1;
+  }
 }
 
 .tabs button {
@@ -325,8 +375,12 @@ button[aria-disabled='true'] {
 }
 
 .board-hatching {
-  stroke: #6e6e6e;
+  stroke: var(--board-hatching);
   stroke-width: 0.9;
+}
+
+.board-paper {
+  fill: var(--board-paper);
 }
 
 .board-marked {
@@ -340,6 +394,7 @@ button[aria-disabled='true'] {
 }
 
 .board-coordinates text {
+  fill: var(--ink);
   font-size: 12px;
   text-anchor: middle;
 }
@@ -356,18 +411,18 @@ button[aria-disabled='true'] {
 
 .piece .piece-halo {
   fill: none;
-  stroke: var(--paper);
+  stroke: var(--board-paper);
   stroke-width: 4.5;
 }
 
 .piece .piece-white {
-  fill: var(--paper);
-  stroke: var(--ink);
+  fill: var(--white-piece);
+  stroke: var(--black-piece);
 }
 
 .piece .piece-black {
-  fill: var(--ink);
-  stroke: var(--ink);
+  fill: var(--black-piece);
+  stroke: var(--black-piece);
 }
 
 .piece .piece-lines {
@@ -376,17 +431,17 @@ button[aria-disabled='true'] {
 }
 
 .piece .piece-black .piece-lines {
-  stroke: var(--paper);
+  stroke: var(--white-piece);
   stroke-width: 1.1;
 }
 
 .piece .piece-eye {
-  fill: var(--ink);
+  fill: var(--black-piece);
   stroke: none;
 }
 
 .piece .piece-black .piece-eye {
-  fill: var(--paper);
+  fill: var(--white-piece);
 }
 
 /* The moves, with their bits and characters underneath */
@@ -407,7 +462,7 @@ button[aria-disabled='true'] {
   display: flex;
   align-items: baseline;
   gap: 0.15rem;
-  padding-bottom: 1.6rem; /* room for the characters */
+  padding-bottom: 1.85rem; /* room for the characters */
 }
 
 .score-number {
@@ -416,7 +471,7 @@ button[aria-disabled='true'] {
 
 .score-move {
   display: block;
-  padding: 0.1rem 0.35rem 0.25rem;
+  padding: 0.1rem 0.35rem 0; /* the marker ends above the line, which would be hard to see on it */
   border: 0;
   text-align: left;
 }
@@ -426,7 +481,7 @@ button[aria-disabled='true'] {
 .mapping-list [aria-current],
 mark {
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
 }
 
 .score-san {
@@ -514,8 +569,37 @@ mark {
   padding: 0 0.2em;
 }
 
+/* Changing the theme: the new page wipes over the old one from left to right. */
+
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: wipe 0.6s ease-in-out;
+  mix-blend-mode: normal;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Otherwise disabled buttons keep their old colours for the first part of the wipe. */
+:root:active-view-transition button {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .piece-sliding {
     transition: none;
+  }
+
+  ::view-transition-new(root) {
+    animation: none;
   }
 }
