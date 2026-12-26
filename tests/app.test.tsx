@@ -94,7 +94,7 @@ describe('encoding', () => {
   it('turns text into a PGN as it is typed', async () => {
     await user.clear(field('Text'))
     await user.type(field('Text'), 'A')
-    await waitFor(() => expect(field('PGN').value).toBe('[Game 1]\n1. e4 Nh6 *\n'))
+    await waitFor(() => expect(field('PGN').value).toBe('[Game "1"]\n1. e4 Nh6 *\n'))
     text('1 byte, 8 bits')
     text('2 plies in 1 game')
     text('Step 1 of 2')

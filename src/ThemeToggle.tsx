@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
+import { paintFromToggle } from './paint'
 
 const root = document.documentElement
 
@@ -9,13 +10,10 @@ export function ThemeToggle() {
 
   function toggle() {
     const theme = isDark ? 'light' : 'dark'
-    const apply = () => {
+    paintFromToggle(() => {
       root.dataset.theme = theme
-      flushSync(() => setIsDark(!isDark)) // the wipe needs the finished page right away
-    }
-    // The browser takes a picture before and after, and styles.css wipes from one to the other.
-    if (document.startViewTransition) document.startViewTransition(apply)
-    else apply()
+      flushSync(() => setIsDark(!isDark)) // the paint needs the finished page right away
+    })
     try {
       localStorage.setItem('pgn-storage-theme', theme)
     } catch {

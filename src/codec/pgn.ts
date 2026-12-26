@@ -10,7 +10,7 @@ export function formatPgn(games: Game[]): string {
 
 function formatGame({ plies, result }: Game, index: number): string {
   const words = plies.map((ply, i) => (i % 2 === 0 ? numberedMove(i, ply.san) : ply.san))
-  return [`[Game ${index + 1}]`, ...wrap([...words, result]), ''].join('\n')
+  return [`[Game "${index + 1}"]`, ...wrap([...words, result]), ''].join('\n')
 }
 
 function wrap(words: string[]): string[] {
@@ -39,7 +39,7 @@ const TOKEN = new RegExp(
   [
     // Whitespace, {comments}, ;comments, %escaped lines, $annotations and !? marks.
     /\s+|\{[^}]*\}|;[^\n]*|(?<=^|\n)%[^\n]*|\$\d+|[!?]+/,
-    /(?<title>\[Game \d+\])/, // what this app writes above each game
+    /(?<title>\[Game \d+\])/, // how this app once wrote its titles
     /\[\s*(?<tag>\w+)\s*"(?<value>(?:[^"\\]|\\.)*)"\s*\]/,
     /(?<open>\()|(?<close>\))/,
     /(?<result>(?:1-0|0-1|1\/2-1\/2)(?![\w/-])|\*)/,

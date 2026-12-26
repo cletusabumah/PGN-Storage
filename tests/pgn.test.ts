@@ -10,7 +10,7 @@ describe('exporting', () => {
   const files = pgn.split('\n\n')
 
   it('writes a title, the moves and the result', () => {
-    expect(formatPgn(encodeText('A').games)).toBe('[Game 1]\n1. e4 Nh6 *\n')
+    expect(formatPgn(encodeText('A').games)).toBe('[Game "1"]\n1. e4 Nh6 *\n')
   })
 
   it('writes the games in order', () => {
@@ -22,15 +22,15 @@ describe('exporting', () => {
 
   it('numbers the games, and says nothing else outside the moves', () => {
     expect(files.map((file) => file.split('\n')[0])).toEqual(
-      files.map((_, index) => `[Game ${index + 1}]`),
+      files.map((_, index) => `[Game "${index + 1}"]`),
     )
-    expect(pgn.replaceAll(/^\[Game \d+\]$/gm, '')).not.toMatch(/[[\]{};]/)
+    expect(pgn.replaceAll(/^\[Game "\d+"\]$/gm, '')).not.toMatch(/[[\]{};]/)
   })
 
-  it('writes moves that chess.js accepts in strict mode', () => {
+  it('writes games that chess.js accepts in strict mode', () => {
     for (const [index, file] of files.entries()) {
       const chess = new Chess()
-      chess.loadPgn(file.replace(/^\[Game \d+\]\n/, ''), { strict: true })
+      chess.loadPgn(file, { strict: true })
       expect(chess.history()).toEqual(transcript.games[index].plies.map((ply) => ply.san))
     }
   })
@@ -66,7 +66,8 @@ describe('importing', () => {
 
   it.each([
     ['results', '1. e4 Nh6 * 1. e4 Nh6 *'],
-    ['titles', '[Game 1]\n1. e4 Nh6\n\n[Game 2]\n\n1. e4 Nh6'],
+    ['titles', '[Game "1"]\n1. e4 Nh6\n\n[Game "2"]\n1. e4 Nh6'],
+    ['titles without quotes', '[Game 1]\n1. e4 Nh6\n\n[Game 2]\n1. e4 Nh6'],
     ['headers', '[Round "1"]\n\n1. e4 Nh6\n\n[Round "2"]\n\n1. e4 Nh6'],
     ['restarted numbering', '1. e4 Nh6\n\n1. e4 Nh6'],
   ])('tells games apart by their %s', (_, pgn) => {
