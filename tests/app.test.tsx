@@ -84,6 +84,13 @@ function blockClipboardApi({ refuseCommand = false } = {}) {
 }
 
 describe('encoding', () => {
+  it('starts empty, with a hint instead of a sample message', () => {
+    expect(field('Text').value).toBe('')
+    expect(field('Text').placeholder).toBe('Type here to encode…')
+    expect(field('PGN').value).toBe('')
+    expect(heading()).toBe('Starting position')
+  })
+
   it('turns text into a PGN as it is typed', async () => {
     await user.clear(field('Text'))
     await user.type(field('Text'), 'A')
@@ -227,6 +234,19 @@ describe('encoding', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  it('clears the text and its games, ready for typing something new', async () => {
+    expect(isOff('Clear')).toBe(true)
+    await encode('A')
+    await user.click(button('Clear'))
+    await waitFor(() => expect(field('PGN').value).toBe(''))
+    expect(field('Text').value).toBe('')
+    expect(heading()).toBe('Starting position')
+    expect(isOff('Clear')).toBe(true)
+
+    await user.keyboard('B') // without clicking the field first
+    expect(field('Text').value).toBe('B')
+  })
+
   it('marks a count as stale while it still belongs to an earlier text', async () => {
     await encode('A')
     expect(text('1 byte, 8 bits').dataset.stale).toBeUndefined()
@@ -301,6 +321,20 @@ describe('decoding', () => {
 
     enter('PGN', '1. e4 Nh6')
     await waitFor(() => expect(field('Text').value).toBe('A'))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('clears the PGN along with its text or error', async () => {
+    enter('PGN', '1. e4 Nh6')
+    await waitFor(() => expect(field('Text').value).toBe('A'))
+    await user.click(button('Clear'))
+    await waitFor(() => expect(field('Text').value).toBe(''))
+    expect(field('PGN').value).toBe('')
+    expect(document.activeElement).toBe(field('PGN'))
+
+    enter('PGN', '1. a3')
+    await screen.findByRole('alert')
+    await user.click(button('Clear'))
     expect(screen.queryByRole('alert')).toBeNull()
   })
 

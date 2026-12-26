@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 interface PaneProps {
   label: string
   value: string
-  /** Makes the pane editable. Without it the pane only shows its value. */
+  /** Makes the pane editable and adds a clear button. Without it the pane only shows its value. */
   onChange?: (value: string) => void
   placeholder: string
   /** A few words about the value, shown beside the label. */
@@ -37,6 +37,11 @@ export function Pane({
   const field = useRef<HTMLTextAreaElement>(null)
   const isBusy = progress !== null
 
+  function clear() {
+    onChange?.('')
+    field.current?.focus() // ready for typing something new
+  }
+
   return (
     <div className="pane">
       <div className="pane-top">
@@ -53,6 +58,11 @@ export function Pane({
           )}
         </div>
         <div className="pane-buttons">
+          {onChange && (
+            <button type="button" disabled={!value} onClick={clear}>
+              Clear
+            </button>
+          )}
           {copyLabel && (
             <CopyButton
               label={copyLabel}
