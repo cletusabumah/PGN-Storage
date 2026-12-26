@@ -3,14 +3,14 @@ import { numberedMove, type Game, type Result } from './transcript'
 
 const MAX_LINE_LENGTH = 79
 
-/** Writes the games in order: only their moves, and the result that marks where each game ends. */
+/** Writes the games in order: a title, the moves, and the result that marks where each game ends. */
 export function formatPgn(games: Game[]): string {
   return games.map(formatGame).join('\n')
 }
 
-function formatGame({ plies, result }: Game): string {
+function formatGame({ plies, result }: Game, index: number): string {
   const words = plies.map((ply, i) => (i % 2 === 0 ? numberedMove(i, ply.san) : ply.san))
-  return `${wrap([...words, result]).join('\n')}\n`
+  return [`[Game ${index + 1}]`, ...wrap([...words, result]), ''].join('\n')
 }
 
 function wrap(words: string[]): string[] {
@@ -39,6 +39,7 @@ const TOKEN = new RegExp(
   [
     // Whitespace, {comments}, ;comments, %escaped lines, $annotations and !? marks.
     /\s+|\{[^}]*\}|;[^\n]*|(?<=^|\n)%[^\n]*|\$\d+|[!?]+/,
+    /(?<title>\[Game \d+\])/, // what this app writes above each game
     /\[\s*(?<tag>\w+)\s*"(?<value>(?:[^"\\]|\\.)*)"\s*\]/,
     /(?<open>\()|(?<close>\))/,
     /(?<result>(?:1-0|0-1|1\/2-1\/2)(?![\w/-])|\*)/,
@@ -61,7 +62,7 @@ export function parsePgn(source: string): ParsedGame[] {
     TOKEN.lastIndex = position
     const token = TOKEN.exec(source)
     if (!token) throw syntaxError(source, position)
-    const { tag, value, open, close, result, number, move } = token.groups!
+    const { title, tag, value, open, close, result, number, move } = token.groups!
 
     if (open) {
       depth++
@@ -69,10 +70,10 @@ export function parsePgn(source: string): ParsedGame[] {
       if (depth === 0) throw syntaxError(source, position)
       depth--
     } else if (depth === 0) {
-      if (tag) {
-        // Headers after moves belong to the next game, even if this one has no result.
+      if (title || tag) {
+        // Titles and headers after moves belong to the next game, even if this one has no result.
         if (!game || game.moves.length > 0) games.push((game = newGame()))
-        if (tag.toLowerCase() === 'fen') game.fen = value
+        if (tag?.toLowerCase() === 'fen') game.fen = value
       } else if (move) {
         if (!game) games.push((game = newGame()))
         game.moves.push(move)

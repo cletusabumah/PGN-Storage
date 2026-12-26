@@ -37,6 +37,7 @@ export function Board({ game, played, animate, description }: BoardProps) {
         <path className="board-hatching" d="M2 0v4" />
       </pattern>
 
+      <rect className="board-paper" width={8 * SIZE} height={8 * SIZE} />
       {lastMove &&
         [lastMove.slice(0, 2), lastMove.slice(2, 4)].map((square) => (
           <rect

@@ -6,6 +6,15 @@
     <meta name="description" content="Stores text in the moves of legal chess games." />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>PGN Storage</title>
+    <script>
+      // Runs before the first paint, so that a dark page never flashes white while it loads.
+      let theme = null
+      try {
+        theme = localStorage.getItem('pgn-storage-theme')
+      } catch {} // storage can be blocked
+      theme ??= matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      document.documentElement.dataset.theme = theme
+    </script>
   </head>
   <body>
     <div id="root"></div>

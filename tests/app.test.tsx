@@ -94,7 +94,7 @@ describe('encoding', () => {
   it('turns text into a PGN as it is typed', async () => {
     await user.clear(field('Text'))
     await user.type(field('Text'), 'A')
-    await waitFor(() => expect(field('PGN').value).toBe('1. e4 Nh6 *\n'))
+    await waitFor(() => expect(field('PGN').value).toBe('[Game 1]\n1. e4 Nh6 *\n'))
     text('1 byte, 8 bits')
     text('2 plies in 1 game')
     text('Step 1 of 2')
@@ -362,4 +362,18 @@ it('keeps the work on each tab while the other one is open', async () => {
   expect(field('Text').value).toBe('two tabs')
   await user.keyboard('{ArrowRight}') // the arrow keys also switch tabs
   expect(screen.getByRole('tab', { name: 'Decode' }).getAttribute('aria-selected')).toBe('true')
+})
+
+it('switches to dark mode and back, and remembers the choice', async () => {
+  const toggle = screen.getByRole('switch', { name: 'Dark mode' })
+  expect(toggle.getAttribute('aria-checked')).toBe('false')
+
+  await user.click(toggle)
+  expect(document.documentElement.dataset.theme).toBe('dark')
+  expect(localStorage.getItem('pgn-storage-theme')).toBe('dark')
+  expect(toggle.getAttribute('aria-checked')).toBe('true')
+
+  await user.click(toggle)
+  expect(document.documentElement.dataset.theme).toBe('light')
+  expect(localStorage.getItem('pgn-storage-theme')).toBe('light')
 })

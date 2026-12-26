@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { DecodeTab } from './DecodeTab'
 import { EncodeTab } from './EncodeTab'
+import { ThemeToggle } from './ThemeToggle'
 
 const TABS = [
   { id: 'encode', name: 'Encode', Panel: EncodeTab },
@@ -25,6 +26,7 @@ export function App() {
           <h1>PGN Storage</h1>
           <p>Stores text in the moves of legal chess games, entirely in your browser.</p>
         </div>
+        <ThemeToggle />
         <div
           className="tabs"
           role="tablist"
