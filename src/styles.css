@@ -569,27 +569,15 @@ mark {
   padding: 0 0.2em;
 }
 
-/* Changing the theme: the new page wipes over the old one from left to right. */
+/* Changing the theme: paint.ts spreads the new page over the old one, so neither one fades. */
 
-::view-transition-old(root) {
-  animation: none;
-}
-
+::view-transition-old(root),
 ::view-transition-new(root) {
-  animation: wipe 0.6s ease-in-out;
+  animation: none;
   mix-blend-mode: normal;
 }
 
-@keyframes wipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-/* Otherwise disabled buttons keep their old colours for the first part of the wipe. */
+/* Otherwise disabled buttons keep their old colours for the first part of the change. */
 :root:active-view-transition button {
   transition: none;
 }
@@ -597,9 +585,5 @@ mark {
 @media (prefers-reduced-motion: reduce) {
   .piece-sliding {
     transition: none;
-  }
-
-  ::view-transition-new(root) {
-    animation: none;
   }
 }
