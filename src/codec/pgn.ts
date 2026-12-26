@@ -3,28 +3,14 @@ import { numberedMove, type Game, type Result } from './transcript'
 
 const MAX_LINE_LENGTH = 79
 
-/** Writes the games in order. The headers are the same for every message and reveal nothing about it. */
+/** Writes the games in order: only their moves, and the result that marks where each game ends. */
 export function formatPgn(games: Game[]): string {
-  return games.map((game, index) => formatGame(game, index + 1)).join('\n')
+  return games.map(formatGame).join('\n')
 }
 
-function formatGame({ plies, result }: Game, round: number): string {
-  const tags = {
-    Event: 'PGN Storage',
-    Site: '?',
-    Date: '????.??.??',
-    Round: round,
-    White: '?',
-    Black: '?',
-    Result: result,
-  }
+function formatGame({ plies, result }: Game): string {
   const words = plies.map((ply, i) => (i % 2 === 0 ? numberedMove(i, ply.san) : ply.san))
-  return [
-    ...Object.entries(tags).map(([name, value]) => `[${name} "${value}"]`),
-    '',
-    ...wrap([...words, result]),
-    '',
-  ].join('\n')
+  return `${wrap([...words, result]).join('\n')}\n`
 }
 
 function wrap(words: string[]): string[] {

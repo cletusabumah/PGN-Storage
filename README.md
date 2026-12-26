@@ -71,8 +71,9 @@ incomplete last byte is all zeros, drops it, and reads the rest as strict UTF-8.
 - **When a game ends.** The encoder follows chess.js: checkmate, stalemate, insufficient material,
   threefold repetition, or fifty moves without a capture or a pawn move. The decoder does not depend
   on this rule, so it also reads games that carry on after a possible draw.
-- **What the headers say.** They are the same for every message, apart from the game's number and
-  result. The message and its length appear nowhere but in the moves.
+- **What the PGN holds.** Only the moves, and the result that marks where each game ends. There are no
+  headers, so the message and its length appear nowhere but in the moves. PGN files that do have
+  headers can still be decoded.
 - **What the decoder accepts.** It follows the mainline and ignores comments, variations and
   annotations. It refuses moves that are illegal, unmapped or ambiguous, move numbers that skip, and
   games that start from a custom position.

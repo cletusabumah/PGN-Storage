@@ -7,21 +7,10 @@ describe('exporting', () => {
   const secret = 'Meet me at noon. '
   const transcript = encodeText(secret.repeat(20))
   const pgn = formatPgn(transcript.games)
-  const files = pgn.split(/\n(?=\[Event )/)
+  const files = pgn.split('\n\n')
 
-  it('writes a game as headers, moves and a result', () => {
-    expect(formatPgn(encodeText('A').games)).toBe(
-      `[Event "PGN Storage"]
-[Site "?"]
-[Date "????.??.??"]
-[Round "1"]
-[White "?"]
-[Black "?"]
-[Result "*"]
-
-1. e4 Nh6 *
-`,
-    )
+  it('writes only the moves and the result', () => {
+    expect(formatPgn(encodeText('A').games)).toBe('1. e4 Nh6 *\n')
   })
 
   it('writes the games in order', () => {
@@ -29,23 +18,10 @@ describe('exporting', () => {
     expect(parsePgn(pgn).map((game) => game.moves)).toEqual(
       transcript.games.map((game) => game.plies.map((ply) => ply.san)),
     )
-    expect(files.map((file) => /\[Round "(\d+)"\]/.exec(file)?.[1])).toEqual(
-      files.map((_, index) => String(index + 1)),
-    )
   })
 
-  it('says nothing about the message or its length outside the moves', () => {
-    expect(pgn).not.toMatch(/[{};]/)
-    for (const file of files) {
-      const headers = file.split('\n\n')[0].split('\n')
-      expect(headers.filter((header) => !/^\[(Round|Result) /.test(header))).toEqual([
-        '[Event "PGN Storage"]',
-        '[Site "?"]',
-        '[Date "????.??.??"]',
-        '[White "?"]',
-        '[Black "?"]',
-      ])
-    }
+  it('has no headers or comments that could say something about the message', () => {
+    expect(pgn).not.toMatch(/[[\]{};]/)
   })
 
   it('writes games that chess.js accepts in strict mode', () => {
@@ -69,6 +45,10 @@ describe('importing', () => {
     ['Windows line endings', '[Event "x"]\r\n\r\n1. e4\r\nNh6 *\r\n'],
     ['comments', '{first} 1. e4 {a ( bracket} Nh6 ; to the end of the line 2. d4\n*'],
     ['annotations', '1. e4! $1 Nh6?! $6 *'],
+    [
+      'the headers that this app used to write',
+      '[Event "PGN Storage"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "1"]\n[Result "*"]\n\n1. e4 Nh6 *\n',
+    ],
     [
       'variations, which are not the mainline',
       '1. e4 (1. d4 d5 (1... Nf6 2. c4)) Nh6 (1... e5 {1-0}) *',
