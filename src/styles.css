@@ -147,6 +147,7 @@ button[aria-disabled='true'] {
 }
 
 .theme-toggle {
+  view-transition-name: theme-toggle; /* tells paint.ts where the paint starts */
   margin-bottom: 0.4rem;
   padding: 0.45rem;
 }
@@ -575,6 +576,14 @@ mark {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+
+::view-transition-new(theme-toggle) {
+  animation: none;
 }
 
 /* Otherwise disabled buttons keep their old colours for the first part of the change. */

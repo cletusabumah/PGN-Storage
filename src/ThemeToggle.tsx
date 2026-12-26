@@ -1,6 +1,6 @@
-import { useState, type MouseEvent } from 'react'
+import { useState } from 'react'
 import { flushSync } from 'react-dom'
-import { paintFrom } from './paint'
+import { paintFromToggle } from './paint'
 
 const root = document.documentElement
 
@@ -8,9 +8,9 @@ const root = document.documentElement
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(root.dataset.theme === 'dark')
 
-  function toggle(event: MouseEvent) {
+  function toggle() {
     const theme = isDark ? 'light' : 'dark'
-    paintFrom(event.currentTarget, () => {
+    paintFromToggle(() => {
       root.dataset.theme = theme
       flushSync(() => setIsDark(!isDark)) // the paint needs the finished page right away
     })

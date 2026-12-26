@@ -48,24 +48,33 @@ function easeInOut(progress: number): number {
   return (1 - Math.cos(Math.PI * progress)) / 2
 }
 
-/** Applies a change to the page, and lets the new look spread over the old one from `source`. */
-export function paintFrom(source: Element, change: () => void) {
+/** Applies a change to the page, and lets the new look spread over the old one from the button. */
+export function paintFromToggle(change: () => void) {
   const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   if (!document.startViewTransition || reduceMotion()) {
     change()
     return
   }
 
-  const { left, top, width, height } = source.getBoundingClientRect()
-  const clipPath = paintOutlines(left + width / 2, top + height / 2, innerWidth, innerHeight)
   // The browser takes a picture before and after the change, and shows the new one on top.
   document
     .startViewTransition(change)
-    .ready.then(() =>
-      document.documentElement.animate(
-        { clipPath },
-        { duration: DURATION, pseudoElement: '::view-transition-new(root)' },
-      ),
-    )
+    .ready.then(spread)
     .catch(() => {}) // skipped, for example in a hidden window: the change itself still happens
+}
+
+function spread() {
+  // On phones the pictures can include the space behind the address bar, so window coordinates may
+  // not fit them. These are the places and sizes within the pictures themselves.
+  const root = document.documentElement
+  const page = getComputedStyle(root, '::view-transition-group(root)')
+  const button = getComputedStyle(root, '::view-transition-group(theme-toggle)')
+  const corner = new DOMMatrix(button.transform)
+  const clipPath = paintOutlines(
+    corner.e + parseFloat(button.width) / 2,
+    corner.f + parseFloat(button.height) / 2,
+    parseFloat(page.width),
+    parseFloat(page.height),
+  )
+  root.animate({ clipPath }, { duration: DURATION, pseudoElement: '::view-transition-new(root)' })
 }
